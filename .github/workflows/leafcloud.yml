@@ -1,0 +1,27 @@
+name: Deploy to LeafCloud
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Build and push
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/leafcloud-in/template-fastapi"
+          docker build -f "Dockerfile" -t "$IMAGE:${{ github.sha }}" .
+          docker push "$IMAGE:${{ github.sha }}"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { id-token: write, packages: read }
+    steps:
+      - run: curl -fsSL https://leafcloud.in/install.sh | sh
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | leaf app deploy template-fastapi ${{ github.sha }} --wait --registry-token-stdin
