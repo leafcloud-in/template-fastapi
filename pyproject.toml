@@ -1,0 +1,19 @@
+[project]
+name = "template-fastapi"
+version = "0.1.0"
+description = "FastAPI template for LeafCloud: a small API with a Dockerfile, health check and tests."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.165.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
